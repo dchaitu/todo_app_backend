@@ -67,12 +67,12 @@ class UserRegisterSerializer(serializers.ModelSerializer):
 class UserLoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField()
-    recaptcha_token = serializers.CharField()
+    recaptcha_token = serializers.CharField(required=False)
 
     def validate(self, attrs):
-        recaptcha_token = attrs.get('recaptcha_token')
-        if not validate_recaptcha(recaptcha_token):
-            raise serializers.ValidationError("Recaptcha validation failed")
+        # recaptcha_token = attrs.get('recaptcha_token')
+        # if not validate_recaptcha(recaptcha_token):
+        #     raise serializers.ValidationError("Recaptcha validation failed")
         return attrs
 
 

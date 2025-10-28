@@ -1,4 +1,5 @@
 from django.contrib.auth import authenticate, login, logout, get_user_model
+from rest_framework import status
 from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
@@ -24,6 +25,61 @@ class UserTasksAPI(APIView):
                              "picture":request.user.picture
                             }
                          })
+
+    def put(self, request, task_id=None):
+        try:
+            if not task_id:
+                return Response(
+                    {"error": "Task ID is required"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            try:
+                task = Task.objects.get(task_id=task_id, user=request.user)
+            except Task.DoesNotExist:
+                return Response(
+                    {"error": "Task not found or you don't have permission to edit it"},
+                    status=status.HTTP_404_NOT_FOUND
+                    )
+
+            serializer = TaskSerializer(task, data=request.data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                return Response({"message": "Task updated successfully", "task": serializer.data})
+
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        except Exception as e:
+            return Response(
+                {"error": f"An error occurred: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def delete(self, request, task_id=None):
+        try:
+            if not task_id:
+                return Response(
+                    {"error": "Task ID is required"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            try:
+                task = Task.objects.get(task_id=task_id, user=request.user)
+            except Task.DoesNotExist:
+                return Response(
+                    {"error": "Task not found or you don't have permission to delete it"},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            task.delete()
+            return Response({"message": "Task deleted successfully"})
+
+        except Exception as e:
+            return Response(
+                {"error": f"An error occurred: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
 
 class RegisterUserAPI(CreateAPIView):
     permission_classes = [AllowAny]
