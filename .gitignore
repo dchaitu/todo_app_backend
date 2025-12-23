@@ -4,3 +4,7 @@
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
 .idea
+.venv
+db.sqlite3
+data.json
+python_layer.zip

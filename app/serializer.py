@@ -85,7 +85,7 @@ class UserAddTasksSerializer(serializers.ModelSerializer):
         fields = ('title','label', 'status', 'priority')
 
 
-    def create(self, request):
+    def create(self, validated_data):
         import random
         task_ids = list(Task.objects.values_list('task_id', flat=True))
         task_id = f'TASK-{random.randint(1000,9999)}'
@@ -96,14 +96,25 @@ class UserAddTasksSerializer(serializers.ModelSerializer):
         user = self.context['request'].user
 
         print(f"request['user']:_ {user.__dict__}")
-        task = Task.objects.create(task_id=task_id,
-                            title=request['title'],
-                            label=request['label'],
-                            status=request['status'],
-                            priority=request['priority'],
-                            user=user
-                            )
+        task = Task.objects.create(
+            task_id=task_id,
+            user=user,
+            **validated_data
+        )
         return task
+
+class EditUserTasksSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Task
+        fields = ('title','label', 'status', 'priority')
+
+    def update(self, instance, validated_data):
+        instance.title = validated_data.get('title', instance.title)
+        instance.label = validated_data.get('label', instance.label)
+        instance.status = validated_data.get('status', instance.status)
+        instance.priority = validated_data.get('priority', instance.priority)
+        instance.save()
+        return instance
 
 
 class GoogleLoginSerializer(serializers.Serializer):

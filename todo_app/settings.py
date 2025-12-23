@@ -63,6 +63,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'todo_app.middleware.LoadTimeMiddleware'
 ]
 
 ROOT_URLCONF = 'todo_app.urls'
@@ -106,7 +107,7 @@ DATABASES = {
         'PORT': '5432',
     }
 }
-
+# Hobby development project
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
 
@@ -269,6 +270,6 @@ JWT_AUTH_HTTPONLY = False  # Allow JavaScript to access JWT token
 
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
-RECAPTCHA_SECRET_KEY = "6LesLmYrAAAAAB0l9FG4xq7j6aE7Yf6M4gKM_tpl"
+RECAPTCHA_SECRET_KEY = "6Lcp4Y0rAAAAAMx574CaTgPELQT7aT24Aprreo84"
 RECAPTCHA_URL = "https://www.google.com/recaptcha/api/siteverify"
 GOOGLE_CLIENT_ID = "1035856167913-ud9a4gnm5amkmt2ea3ci3gsdkpia2jk2.apps.googleusercontent.com"

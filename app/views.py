@@ -8,7 +8,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import Task, User
 from .serializer import TaskSerializer, UserLoginSerializer, UserRegisterSerializer, UserAddTasksSerializer, \
-    UserSerializer
+    UserSerializer, EditUserTasksSerializer
 from rest_framework.decorators import api_view
 
 
@@ -89,6 +89,7 @@ class LoginAPI(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
         data = request.data
+        print(f"data is {data}")
         serializer = UserLoginSerializer(data=data)
         if serializer.is_valid():
             username = serializer.data['username']
@@ -132,7 +133,64 @@ class AddUserTasks(CreateAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = UserAddTasksSerializer
 
+class EditUserTasks(APIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = EditUserTasksSerializer
+    def put(self, request, task_id=None):
+        try:
+            if not task_id:
+                return Response(
+                    {"error": "Task ID is required"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
 
+            try:
+                task = Task.objects.get(task_id=task_id, user=request.user)
+            except Task.DoesNotExist:
+                return Response(
+                    {"error": "Task not found or you don't have permission to edit it"},
+                    status=status.HTTP_404_NOT_FOUND
+                    )
+
+            serializer = self.serializer_class(task, data=request.data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                return Response({"message": "Task updated successfully", "task": serializer.data})
+
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        except Exception as e:
+            return Response(
+                {"error": f"An error occurred: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+class DeleteUserTasks(APIView):
+    permission_classes = [IsAuthenticated]
+    def delete(self, request, task_id=None):
+        try:
+            if not task_id:
+                return Response(
+                    {"error": "Task ID is required"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            try:
+                task = Task.objects.get(task_id=task_id, user=request.user)
+            except Task.DoesNotExist:
+                return Response(
+                    {"error": "Task not found or you don't have permission to delete it"},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            task.delete()
+            return Response({"message": "Task deleted successfully"})
+
+        except Exception as e:
+            return Response(
+                {"error": f"An error occurred: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class LogoutAPI(APIView):

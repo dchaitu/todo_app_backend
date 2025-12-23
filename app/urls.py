@@ -10,6 +10,8 @@ urlpatterns = [
     path('users/', views.UsersAPI.as_view()),
     path('tasks/<int:user_id>/', views.UserTasksByIdAPI.as_view()),
     path('add/', views.AddUserTasks.as_view()),
+    path('edit/<str:task_id>/', views.EditUserTasks.as_view()),
+    path('delete/<str:task_id>/', views.DeleteUserTasks.as_view()),
     path('token-verify/', TokenVerifyView.as_view(), name='token_verify'),
     
 
